@@ -1,0 +1,21 @@
+name: lean
+on: [push, pull_request]
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+      - run: lake build
+      - name: Axiom audit (263 theorems, standard axioms only)
+        run: |
+          lake env lean Audit.lean | tee audit.txt
+          test "$(wc -l < audit.txt)" -eq 263
+          test "$(grep -cE 'does not depend on any axioms|depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]' audit.txt)" -eq 263

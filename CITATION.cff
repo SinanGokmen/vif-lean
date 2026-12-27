@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this code or the Lean proofs, please cite them as below."
+title: "vif-lean: counting electrons by drawing, and Müller's density-matrix energy beyond two electrons"
+authors:
+  - family-names: "Gökmen"
+    given-names: "Sinan"
+    affiliation: "Istanbul Technical University"
+    email: "gokmens23@itu.edu.tr"
+repository-code: "https://github.com/SinanGokmen/vif-lean"
+license: MIT
+date-released: "2026-12-27"
+keywords:
+  - quantum chemistry
+  - reduced density matrix functional theory
+  - Valency Interaction Formula
+  - formal verification
+  - Lean 4
+references:
+  - type: unpublished
+    title: "Müller's density-matrix energy is not a lower bound beyond two electrons"
+    authors:
+      - family-names: "Gökmen"
+        given-names: "Sinan"
+    year: 2026
+    url: "https://github.com/SinanGokmen/vif-lean/blob/main/paper/main.pdf"

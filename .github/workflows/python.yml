@@ -1,0 +1,38 @@
+name: python
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r ../requirements.txt
+      - run: python test_vifx.py
+      - run: python holdout.py
+      - run: python spin.py
+      - run: python test_many.py
+      - run: python rings.py
+      - run: python correlated.py
+      - run: python polycycle.py
+      - run: python ring_reversal.py
+      - run: python dirac.py
+      - run: python dirac_molecule.py
+      - run: python reactions.py
+      - run: python radicals.py
+      - run: python magnet.py
+      - run: python lattice.py
+      - run: python metal.py
+      - run: python colour.py
+      - run: python floor.py
+      - run: python mueller_atom.py
+      - run: python mueller_proof.py
+      - run: python mueller_circles.py
+      - run: pip install pyscf && python mueller_cases.py
+      - run: python ../paper/make_figures.py
+      - run: python make_figures.py
+      - run: python law_figures.py

@@ -1,0 +1,782 @@
+\documentclass[pra,twocolumn,superscriptaddress,amsmath,amssymb,floatfix]{revtex4-2}
+\usepackage{graphicx}
+\usepackage{bm}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdfusetitle=false]{hyperref}
+\hypersetup{pdftitle={M\"uller's density-matrix energy is not a lower bound beyond two electrons},pdfauthor={Sinan G\"okmen}}
+
+\newcommand{\EM}{E^{\mathrm M}}
+\newcommand{\EHF}{E_{\mathrm{HF}}}
+\newcommand{\ST}{S_{\mathrm T}}
+\newcommand{\SM}{S_{\mathrm M}}
+\newcommand{\Tr}{\mathrm{Tr}\,}
+\newcommand{\tr}{\mathrm{tr}\,}
+\newcommand{\rr}{r_{12}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\cell}[1]{{\raggedright #1\par}}
+\newcommand{\qed}{\hfill$\blacksquare$}
+\newtheorem{theorem}{Theorem}
+
+\begin{document}
+\raggedbottom
+
+\title{M\"uller's density-matrix energy is not a lower bound beyond two electrons}
+
+\author{Sinan G\"okmen}
+\email{gokmens23@itu.edu.tr}
+\affiliation{Istanbul Technical University, Istanbul, T\"urkiye}
+
+\date{December 27, 2026}
+
+\begin{abstract}
+In 1984 M\"uller proposed an expression for the energy of atoms and molecules that depends only on the
+one-electron density matrix. In calculations its minimum lies below the true ground-state energy. Frank, Lieb,
+Seiringer, and Siedentop proved this for two electrons in 2007 and asked whether it holds for every number of
+electrons. We show that it does not. For every $N\ge3$ there are nuclei for which M\"uller's energy is too high, by as
+much as one wants, and for $N\ge4$ at most $N$ nuclei are needed. So M\"uller's energy is a lower bound for all
+nuclei if and only if $N\le2$. The reason is a count. In the true ground state all $N(N-1)/2$ pairs of electrons are
+correlated. In M\"uller's expression each electron has one partner, which makes $N/2$ pairs. The missing pairs include
+those behind the London attraction. A single nucleus is enough for ten electrons: when its charge is large,
+M\"uller's energy is too high by at least 0.010 hartree, which we prove with exact fractions, and by 0.019 hartree
+numerically. If electrons repel each other only on the same atom, as in Hubbard's model, the bound holds for every
+number of electrons. This last theorem, the central inequality of our proofs, and the cases of two and three electrons
+in finite models have been checked with the proof assistant Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Hartree--Fock and configuration-interaction energies are too high. A simple energy that is certainly too low would
+complete them to an interval. Lower bounds can be computed from the two-electron density matrix
+\cite{Nakata2001,Mazziotti2004}, but at a much higher cost. For more than forty years there has been a candidate that
+needs only the one-electron density matrix $\gamma$. It is the expression that M\"uller proposed in 1984
+\cite{Mueller1984}:
+\begin{equation}
+\EM(\gamma)=\Tr h\gamma+\frac12D(\rho,\rho)-\frac12\iint\frac{|\sqrt\gamma(x,y)|^2}{|x-y|}.
+\label{eq:mueller}
+\end{equation}
+Here $h=-\frac12\Delta-\sum_kZ_k/|x-R_k|$ is the energy of one electron in the field of the nuclei, $\rho$ is the
+density of $\gamma$, $D(\rho,\sigma)=\iint\rho(x)\sigma(y)/|x-y|$ is the Coulomb energy of two densities, and
+$|\sqrt\gamma(x,y)|^2$ is summed over the spin states. The only difference from the Hartree--Fock energy is the square
+root in the last term. Buijse and Baerends found the same expression from a model of the exchange-correlation hole
+\cite{Buijse2002}, and a whole family of density-matrix functionals starts from it \cite{Pernal2015}. We write $\EM(N)$ for the lowest value of Eq.~(\ref{eq:mueller}) among all admissible $\gamma$, that is, those with eigenvalues
+between 0 and 1 and trace $N$, and $E_0(N)$ for the ground-state energy of $N$ electrons in the field of the same
+nuclei. The repulsion between the nuclei is the same in both and is left out.
+
+In calculations M\"uller's energy is too low, often by much \cite{Gritsenko2005,Lathiotakis2008}. Is this a law? Frank,
+Lieb, Seiringer, and Siedentop studied the expression in 2007 \cite{Frank2007}. They proved that it is convex in
+$\gamma$, and they wrote that it ``appears to satisfy $\EM(N)\le E_0(N)$ for all electron numbers $N$, i.e., it is
+always a lower bound.'' They proved this for $N=2$: ``The situation for $N>2$ is open.'' The question is number two in
+their list of open problems. Seiringer showed that the inequality behind their proof does not extend to more than two
+electrons \cite{Seiringer2007}. This did not settle the question, which is about the minimum. Later papers call the
+lower bound a belief \cite{Benavides2018} or a conjecture \cite{Siedentop2026a}. We answer the question.
+
+\begin{theorem}\label{thm:main}
+The inequality $\EM(N)\le E_0(N)$ holds for all nuclei if and only if $N\le2$. More precisely:
+
+(a) For every $N\ge4$ and every number $a$ one can choose $N$ or fewer nuclei such that $E_0(N)<\EM(N)-a$.
+
+(b) For $N=3$ and every number $a$ one can choose finitely many nuclei, all of charge 1, such that $E_0(3)<\EM(3)-a$.
+\end{theorem}
+
+\begin{theorem}\label{thm:ten}
+For one nucleus of charge $Z$ and ten electrons $E_0<\EM$ for all sufficiently large $Z$. The limit of $E_0-\EM$ for
+$Z\to\infty$ is below $-0.0100$ hartree.
+\end{theorem}
+
+For $N=1$ one inserts the true orbital, and for $N=2$ the inequality is the theorem of Ref.~\cite{Frank2007}. Since the
+violation has no limit, the inequality cannot be repaired by a constant that depends only on $N$. The energy
+$\EM(N)+N/8$, which Frank \emph{et al.} propose as the binding energy, is higher still and is not a lower bound either.
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/fig1.pdf}
+\caption{(a) The correlated pairs of four electrons: all six in the true ground state, two in M\"uller's expression.
+(b) The nuclei of Theorem~\ref{thm:main}(b): two parallel circles of nuclei of charge 1. Two electrons with opposite
+spins are on one circle and the third is on the other. (c) True energy minus M\"uller's energy for large $L$, divided by
+$(\ln L)^2$, against the strength $g$ of the repulsion [Eqs.~(\ref{eq:liebliniger}) and (\ref{eq:kappa})]. For $g\to0$
+the value is $-N(N-2)/6$ hartree. Two electrons stay on the right side, three and four do not.}
+\label{fig:count}
+\end{figure*}
+
+The reason is a count [Fig.~\ref{fig:count}(a)]. In the true ground state every pair of electrons is correlated, and
+there are $N(N-1)/2$ pairs. This is the starting point of Sinano\u{g}lu's pair theory \cite{Sinanoglu1962}. In
+M\"uller's expression each electron has a single partner, its exchange hole, which makes $N/2$ pairs. The two numbers
+agree only for $N=2$. In ordinary atoms and molecules the missing pairs are hidden, because M\"uller's expression finds
+too much energy for the pairs that it has. We look for nuclei for which it treats a single pair correctly. Then the
+missing pairs decide the sign.
+
+\emph{Earlier work.} A first counterexample, for three electrons and a large, unspecified number of nuclei of charge 1,
+was claimed by Yang in a recent preprint \cite{Yang2026}. Its author states that it has not been reviewed. We have not
+checked it either, and our proofs do not use it. Yang puts the electrons into three regions that do not overlap but
+carry almost the same distribution of charge, so that they act like three spin states. We had read this before we found
+the arrangement of Sec.~\ref{sec:three}, which uses the same idea in a different way. That functionals like M\"uller's
+do not contain dispersion forces was shown by Cioslowski and Pernal \cite{Cioslowski2002}; Sec.~\ref{sec:four} starts
+from there. For the electron gas at high density Siedentop found that M\"uller's energy is too low for the two spin
+states of electrons and too high for five or more \cite{Siedentop2026b}, which fits the same count.
+
+Table~\ref{tab:answers} lists the results and how each of them is proved. The main text gives the statements and the
+ideas, the Appendices give the complete proofs.
+
+\begin{table*}[t]
+\caption{Is M\"uller's energy a lower bound? ``Lean'' means that the proof was checked by the proof assistant Lean~4
+(Sec.~\ref{sec:lean}), ``fractions'' that one step is a computation with exact rational numbers.}
+\label{tab:answers}
+\begin{ruledtabular}
+\begin{tabular}{lll}
+Electrons and nuclei & Answer & Proof\\
+\colrule
+2 electrons, any nuclei & yes & Ref.~\cite{Frank2007}; on finite sets also Lean\\
+3 electrons, two circles of nuclei of charge 1 & no, by any amount & Sec.~\ref{sec:three}, App.~\ref{app:three}\\
+3 electrons, two rows of two atoms (a model) & no & Sec.~\ref{sec:rows}, Lean\\
+any $N\ge4$, at most $N$ nuclei of large charge & no, by any amount & Sec.~\ref{sec:four}, App.~\ref{app:four}\\
+10 electrons, one nucleus of large charge & no & Sec.~\ref{sec:ten}, App.~\ref{app:ten}, fractions\\
+3 to 27 electrons except 10, one nucleus of large charge & yes & numerical, Sec.~\ref{sec:why}\\
+any number, repulsion only on the same atom (a model) & yes & Sec.~\ref{sec:hubbard}, Lean\\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+\section{One partner instead of all}
+\label{sec:floor}
+
+\subsection{A floor under M\"uller's energy}
+
+To show that M\"uller's energy is too high we need a lower bound on $\EM(\gamma)$ for every admissible $\gamma$. As
+Frank \emph{et al.} noted, $\psi=\sqrt\gamma$ can be read as a wave function $\psi(x,y)$ of two particles. Its norm is
+$\norm\psi^2=\Tr\gamma=N$. We use three facts.
+
+(i) $\Tr h\gamma=\frac12\bra\psi h_1+h_2\ket\psi$, and the last term of Eq.~(\ref{eq:mueller}) is
+$-\frac12\bra\psi1/\rr\ket\psi$.
+
+(ii) The Coulomb energy is positive, $D(\rho-\sigma,\rho-\sigma)\ge0$, so
+$\frac12D(\rho,\rho)\ge D(\rho,\sigma)-\frac12D(\sigma,\sigma)$ for every reference density $\sigma$.
+
+(iii) $\gamma\le1$, so $\Tr B\gamma\le2\,\tr B$ for every operator $B\ge0$ that does not act on the spin. ($\Tr$
+includes the spin, $\tr$ does not.)
+
+Together they give, for every $\sigma$ and every $B\ge0$,
+\begin{equation}
+\EM(\gamma)\ge\tfrac12\bra\psi T\ket\psi-2\,\tr B-\tfrac12D(\sigma,\sigma),
+\label{eq:floor}
+\end{equation}
+\begin{equation}
+T=g_1+g_2-\frac1{\rr},\qquad g=h+v_\sigma+B,
+\label{eq:T}
+\end{equation}
+where $v_\sigma$ is the potential of $\sigma$. $T$ describes two particles that \emph{attract} each other. If $t$ is
+its lowest level, the first term of Eq.~(\ref{eq:floor}) is at least $Nt/2$: $N$ electrons are treated as $N/2$ pairs.
+(Without nuclei, $\sigma$ and $B$ this is the bound $-N/8$ of Ref.~\cite{Frank2007}.) The freedom to choose $\sigma$
+and $B$ makes the floor sharp.
+
+\subsection{Nuclei of large charge}
+
+Give the nuclei the charges $Zz_k$ and the places $R_k/Z$, with fixed $z_k$ and $R_k$, and let $Z$ grow. In lengths of
+$1/Z$ and energies of $Z^2$ the electrons repel each other with the small strength $\lambda=1/Z$, and
+$h=-\frac12\Delta-\sum_kz_k/|x-R_k|$ no longer depends on $Z$. Let $\varepsilon_1<\varepsilon_2\le\dots$ be its levels
+and $\varphi_i$ its real orbitals. Suppose that $\varepsilon_M<\varepsilon_{M+1}$ and that $N=2M$ electrons fill the
+first $M$ levels. We write $i,j$ for filled and $a,b$ for empty orbitals, continuum included, and
+\begin{equation*}
+\langle ij|ab\rangle=\iint\frac{\varphi_i(x)\varphi_a(x)\,\varphi_j(y)\varphi_b(y)}{|x-y|},\;\;
+K_{ab}=\sum_j\langle jj|ab\rangle .
+\end{equation*}
+
+\begin{theorem}\label{thm:strong}
+For $Z\to\infty$, in hartree, $E_0-\EM\to\SM-\ST$ with
+\begin{align}
+\ST&=\sum_{ijab}\frac{\langle ij|ab\rangle\,(2\langle ij|ab\rangle-\langle ij|ba\rangle)}
+{\varepsilon_a+\varepsilon_b-\varepsilon_i-\varepsilon_j},\label{eq:ST}\\
+\SM&=\sum_{ab}\frac{K_{ab}^2}{\varepsilon_a+\varepsilon_b-2\varepsilon_M}.\label{eq:SM}
+\end{align}
+If $\ST>\SM$, then $E_0<\EM$ for all sufficiently large $Z$.
+\end{theorem}
+
+Both sums are correlation energies, measured downwards from the Hartree--Fock energy. $\ST$ is the usual sum of second
+order \cite{Moller1934}. Every pair $i,j$ has its own amplitudes in it. In $\SM$ there is one matrix $K$ for all
+electrons. For two electrons $M=1$ and the sums agree.
+
+The proof is in Appendix~\ref{app:strong}. At its core is an identity. Let $P$ be the projection on the filled
+Hartree--Fock orbitals, $Q=1-P$, $F$ the Hartree--Fock operator and $k$ the exchange operator. In Eq.~(\ref{eq:floor})
+take for $\sigma$ the Hartree--Fock density and for $B$ a penalty that lifts all filled levels to the highest one,
+$B=\mu P-FP-\frac12\lambda PkP$. Now read the kernel $P(x,y)$ as a wave function of two particles. Multiplying it by
+$1/\rr$ gives the kernel of $k$, and therefore
+\begin{equation}
+TP=2\mu P-\lambda\,QkQ .
+\label{eq:shell}
+\end{equation}
+So $P$ is an eigenfunction of $T$, except that both particles can be excited together. Perturbation theory for this
+single pair function gives $-\lambda^2\SM$.
+
+\section{Four or more electrons}
+\label{sec:four}
+
+\subsection{Closed shells at a distance}
+
+Put $M\ge2$ nuclei of charge $Z$ on the corners of a regular polygon with side $r/Z$ (two points for $M=2$) and take
+$2M$ electrons. For large $r$ the shell $P$ has one orbital $A_k$ at each nucleus. Let $u_{kl}$ be the part of
+$A_k(x)A_l(y)/|x-y|$ in which both particles are excited, and $G=(h_1+h_2-2\varepsilon)^{-1}$, where $\varepsilon$ is
+the common energy of the $A_k$. Then, up to exponentially small terms,
+\begin{multline}
+\ST-\SM=\sum_{k\ne l}\bigl(2\bra{u_{kl}}G\ket{u_{kl}}\\-\bra{u_{kl}}G\ket{u_{lk}}-\bra{u_{kk}}G\ket{u_{ll}}\bigr).
+\label{eq:london}
+\end{multline}
+The terms with $k=l$ cancel: within a closed shell of two electrons one partner is the right number. In the last two
+products the functions live in different places, so they are exponentially small. What remains for large $r$ is London's
+attraction \cite{Eisenschitz1930} between the shells,
+\begin{equation}
+\lim_{Z\to\infty}(E_0-\EM)=-4C_6\sum_{\mathrm{pairs}}\frac1{R^6}+\dots,
+\end{equation}
+where $R/Z$ is the distance of two nuclei and $C_6=6.499$ \cite{Yan1996} the constant of two hydrogen atoms.
+M\"uller's expression does not contain this attraction, in agreement with Ref.~\cite{Cioslowski2002}. Two neutral helium
+atoms are nevertheless no counterexample. M\"uller's energy of one helium atom is already 0.015 hartree too low
+(Appendix~\ref{app:num}), several hundred times the attraction. But this error vanishes when the nuclear charge grows, and the
+attraction does not.
+
+\subsection{Stretched pairs of nuclei}
+
+The attraction has no limit if the electrons are easy to move. Replace each nucleus by two nuclei at the distance
+$\ell/Z$, all bonds parallel to each other [inset of Fig.~\ref{fig:atoms}(a)]. Each pair $k$ of nuclei has a bonding
+orbital $A_k$, filled with two electrons, and an antibonding orbital $B_k$. Their splitting $\delta$ is exponentially
+small in $\ell$. Two pairs can be excited together, $A_kA_l\to B_kB_l$. This costs only $2\delta$, and its matrix
+element
+\begin{equation}
+V_{kl}=\iint\frac{A_k(x)B_k(x)\,A_l(y)B_l(y)}{|x-y|}
+\label{eq:V}
+\end{equation}
+is the interaction of two parallel dipoles whose length grows with $\ell$. Equation~(\ref{eq:london}) then gives
+\begin{equation}
+\ST-\SM\ge\frac1\delta\sum_{k\ne l}V_{kl}^2-o(1).
+\label{eq:stretched}
+\end{equation}
+Let $s/Z$ be the distance of neighboring pairs. $V_{kl}$ falls only like $\ell^2/s^3$, while $\delta$ is exponentially
+small. So the right side has no bound, and Theorem~\ref{thm:main}(a) follows for even $N\ge4$, with $N$ nuclei. One
+point needs care: electrons must not pass from pair to pair as easily as within a pair. Appendix~\ref{app:four}
+shows how to choose $s$.
+
+\subsection{An odd electron}
+
+For odd $N\ge5$ add one nucleus far away, with one electron. M\"uller's expression divides this electron into two halves
+of opposite spin that are partners of each other, and gains the energy $\frac12S'=0.0233$ hartree, for every charge of
+the nucleus (Appendix~\ref{app:four}). This is lost only once, and the attraction between stretched pairs exceeds
+it. That proves Theorem~\ref{thm:main}(a) for odd $N$, again with $N$ nuclei. Figure~\ref{fig:atoms}(a) shows numbers for four and five electrons: with
+$\ell=16$ and $s=36$ M\"uller's energy is 1.2 hartree too high. These are limits for $Z\to\infty$. For finite $Z$ the
+repulsion $1/Z$ must be weaker than the splitting $\delta\approx4\ell e^{-\ell-1}$, so the charges are far from
+chemistry.
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/fig2.pdf}
+\caption{Numerical values for nuclei of large charge. (a) Two stretched pairs of nuclei (inset, lengths in units of
+$1/Z$) with four electrons, and with five electrons if there is one more nucleus far away: how much M\"uller's energy is
+too high for $Z\to\infty$. (b) One nucleus with ten electrons, energies relative to Hartree--Fock. The true energy is the
+fit of Ref.~\cite{Whittingham2005} to accurate data for ions; for M\"uller's energy the lower bound (\ref{eq:floor}) is
+shown, computed without perturbation theory. (c) One nucleus with $N$ electrons: the difference in first order, which
+is proportional to $Z$. It vanishes only for the closed shells $N=10$ and 28.}
+\label{fig:atoms}
+\end{figure*}
+
+\section{Three electrons}
+\label{sec:three}
+
+\subsection{A small example}
+\label{sec:rows}
+
+Three electrons have only two spin states, so two of them share a spin. A second property can take the place of a third
+spin state. Consider first a model with two rows of two atoms. An electron moves along its row, with the matrix element
+$-1$, but not from row to row. Two electrons repel each other with the strength 1 on the same atom and with the strength
+$u$ on the two atoms that face each other in different rows. For $u=1$ the repulsion does not see the row at all, and the
+row acts like a second spin. Put two electrons with opposite spins into one row and the third into the other. No two of
+them agree in both row and spin, so the Pauli principle has no effect on their motion.
+
+For $u=1$ both energies are simple numbers. The true one follows from a matrix of size two. For M\"uller's energy the floor
+(\ref{eq:floor}) with $B=0$ and $\frac32$ electrons in each column of two facing atoms is attained, by a matrix in which the four combinations of
+row and spin are equally occupied. The result is
+\begin{equation}
+\begin{split}
+E_0&=1-\sqrt7=-1.646,\\
+\EM&=\tfrac32-\tfrac34\sqrt{17}=-1.592 .
+\end{split}
+\label{eq:rows}
+\end{equation}
+M\"uller's energy is too high. By the estimates that we checked with Lean, this remains true for $0.98\le u\le1$.
+
+\subsection{Two circles of nuclei}
+
+The same can be done with nuclei. Fix a small number $g>0$. Take two circles of radius $L/Z$ with a common axis, in
+parallel planes at the distance $d/Z$, and put $n$ nuclei of charge 1 on each, equally spaced
+[Fig.~\ref{fig:count}(b)]. The numbers are
+\begin{equation}
+Z=\frac{L\ln L}g,\qquad d=(\ln L)^2,\qquad n=2\pi LZ ,
+\end{equation}
+and $L$ goes to infinity through values for which $n$ is an integer. In units of $1/Z$ the circles have the
+radius $L$ and one unit of charge per length, and the electrons repel each other with the strength $\lambda=1/Z$.
+
+Across a circle an electron is held by a logarithmic potential. It stays in its lowest state, because the others are
+higher by a fixed amount. Along the circle it moves freely, with the energy $-\frac12L^{-2}\partial_\varphi^2$, where
+$\varphi$ is the angle. Passing from one circle to the other is suppressed by more than any power of $1/L$.
+
+Average the repulsion of two electrons over their states across the circles. This leaves a function of the angle between
+them, and its integral over the angle is
+\begin{equation}
+\frac{2\lambda}L\bigl(\ln L+O(\ln d)\bigr)=\frac{2g}{L^2}\bigl(1+o(1)\bigr) .
+\label{eq:log}
+\end{equation}
+The logarithm comes from distances between $d$ and $L$. At such distances it does not matter whether the two electrons
+are on the same circle or not. So on the scale $L^{-2}$ of the motion along the circle the repulsion becomes
+$2g\,\delta(\varphi-\varphi')$ in both cases, and the circle acts like one more spin.
+
+\emph{True energy.} As in the model, two electrons with opposite spins are on one circle and the third is on the other.
+Their angles can be treated like those of three different particles. If $e$ is the lowest level of one electron,
+\begin{equation}
+E_0\le3e+\frac{E_3(g)+o(1)}{L^2},
+\end{equation}
+where $E_3(g)$ is the lowest level of
+\begin{equation}
+-\frac12\sum_{i=1}^3\frac{\partial^2}{\partial\varphi_i^2}+2g\sum_{i<j}\delta(\varphi_i-\varphi_j),
+\label{eq:liebliniger}
+\end{equation}
+the model solved by Lieb and Liniger \cite{Lieb1963}.
+
+\emph{M\"uller's energy.} In Eq.~(\ref{eq:floor}) take $B=0$ and a uniform reference density with $\frac32$ electrons on
+each circle. $T$ then describes two particles that attract each other with $-2g\,\delta$, and
+\begin{equation}
+\EM\ge3e+\frac1{L^2}\Bigl(\frac{9g}{2\pi}-\frac32\kappa^2-o(1)\Bigr),\quad\kappa\tanh\pi\kappa=g .
+\label{eq:kappa}
+\end{equation}
+
+\emph{Comparison.} For small $g$ the two brackets are
+\begin{align}
+\text{true:}&\quad\frac{3g}\pi-3\cdot\frac{g^2}3+O(g^3),\\
+\text{M\"uller:}&\quad\frac{3g}\pi-\frac32\cdot\frac{g^2}3+O(g^3).
+\end{align}
+The first orders agree. In second order each of the three pairs of electrons lowers the true energy by $g^2/3$. In
+M\"uller's energy the factor is $\frac32$, half a pair for each electron. In hartree, that is times $Z^2$, with
+$Z/L=\ln L/g$,
+\begin{equation}
+E_0-\EM\le-\bigl(\tfrac12-O(g)-o(1)\bigr)(\ln L)^2 .
+\label{eq:three}
+\end{equation}
+This proves Theorem~\ref{thm:main}(b). The estimates are in Appendix~\ref{app:three}. The count of the introduction
+appears here in its purest form. If $N$ electrons all differ in circle or spin and all circles bind them equally, the
+factor $\frac12$ becomes $\frac13[N(N-1)/2-N/2]=N(N-2)/6$: four electrons, two on each circle, give $\frac43$.
+Figure~\ref{fig:count}(c) shows the difference beyond second order.
+
+In bohr the radius $L/Z=g/\ln L$ is small, and the number of nuclei is enormous. The logarithm grows slowly: with the exact
+Coulomb integrals for $g=0.1$ the sign appears between $L=10^6$ and $10^9$. If the charge of one circle is changed a
+little, so that an electron has the same energy on both, it appears near $L=10^3$, for $g=0.02$ (numerical results). We do
+not know whether a few nuclei are enough for three electrons.
+
+\section{Ten electrons around one nucleus}
+\label{sec:ten}
+
+For one nucleus Theorem~\ref{thm:strong} leaves one sign to determine. With ten electrons 1s, 2s and 2p are filled, and
+$\varepsilon_M=-\frac18$. In Appendix~\ref{app:ten} we prove
+\begin{equation}
+\ST\ge0.42560,\qquad\SM\le0.41556 .
+\label{eq:ten}
+\end{equation}
+All integrals are rational numbers and were computed as such. This gives Theorem~\ref{thm:ten}.
+
+The values themselves are $\ST=0.4286$ and $\SM=0.4099$ (Table~\ref{tab:shells}), so for large $Z$ M\"uller's energy is
+0.019 hartree too high. The first number is known: Whittingham and Burke give 0.4282 from accurate data for ions
+\cite{Whittingham2005}. From which $Z$ on is the order reversed? The proof does not say. Numerically,
+Eq.~(\ref{eq:floor}) can be evaluated for finite $Z$ without perturbation theory and compared with the true correlation
+energies. The curves cross near $Z=50$ [Fig.~\ref{fig:atoms}(b)]. All this refers to Schr\"odinger's equation. In real
+neonlike ions of this charge relativity is a much larger effect.
+
+\begin{table}[b]
+\caption{Closed shells around one nucleus for $Z\to\infty$: the sums of Theorem~\ref{thm:strong} and their difference,
+in hartree (numerical).}
+\label{tab:shells}
+\begin{ruledtabular}
+\begin{tabular}{lccc}
+Electrons & $\ST$ & $\SM$ & limit of $E_0-\EM$\\
+\colrule
+2 & 0.0467 & 0.0467 & 0\\
+10 & 0.4286 & 0.4099 & $-0.0188$\\
+28 & 1.6422 & 1.5711 & $-0.0710$\\
+60 & 4.2894 & 4.1255 & $-0.1639$\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\section{Where one partner is enough}
+\label{sec:hubbard}
+
+The count also suggests where the inequality should hold: where at most two electrons can meet. This is the case in
+Hubbard's model \cite{Hubbard1963}. Each atom has one orbital, electrons hop between the atoms with any amplitudes, and
+two electrons repel each other only on the same atom, with the energy $U_i\ge0$ on atom $i$. For a state with definite
+numbers of electrons of each spin let $\gamma_\uparrow,\gamma_\downarrow$ be its one-electron matrices, $r_i,r_i'$ their
+diagonal elements, and $g_i,g_i'$ those of $\sqrt{\gamma_\uparrow},\sqrt{\gamma_\downarrow}$. M\"uller's expression is
+\begin{equation}
+\EM(\gamma)=\Tr h\gamma+\sum_i\frac{U_i}2\bigl[(r_i+r_i')^2-g_i^2-g_i'^2\bigr].
+\end{equation}
+
+\begin{theorem}\label{thm:hubbard}
+$\EM(\gamma)\le\langle H\rangle$ for every such state in Hubbard's model, for any number of electrons and any finite set of
+atoms. Hence $\EM(N)\le E_0(N)$.
+\end{theorem}
+
+\emph{Proof.} We need a lower bound on the probability $p$ that atom $i$ carries two electrons:
+\begin{equation}
+p\ge\tfrac12(r+r')^2-\tfrac12(g^2+g'^2) .
+\label{eq:meet}
+\end{equation}
+Write the state as a matrix $\Psi$ whose rows are the configurations of the spin-up electrons and whose columns are those
+of the spin-down electrons, and let $A=(\Psi\Psi^\dagger)^{1/2}$ and $A'=(\Psi^\dagger\Psi)^{1/2}$. Let $\hat n,\hat n'$ be the
+number operators of atom $i$. The polar decomposition shows that the block matrix with the rows $(A,\Psi)$ and
+$(\Psi^\dagger,A')$ is positive. For a positive matrix $R$ and a Hermitian matrix $X$ one has $\tr RXRX\ge0$. With
+$X=(\hat n-r)\oplus x(\hat n'-r')$ and every real $x$ this gives
+\begin{equation*}
+(p-rr')^2\le(\tr A\hat nA\hat n-r^2)(\tr A'\hat n'A'\hat n'-r'^2) .
+\end{equation*}
+It remains to show $\tau=\tr A\hat nA\hat n\le g^2$. Let $c_j$ remove a spin-up electron from atom $j$, $Y=c_iAc_i^\dagger$, and
+$\beta_{jk}=\tr Yc_jAc_k^\dagger$. Then $\beta$ is Hermitian and $\beta_{ii}=\tr Y^2=\tau$. For a vector $v$ put $u=\beta v$ and
+$c(v)=\sum_jv_j^*c_j$. Schwarz's inequality and $c(u)c(u)^\dagger+c(u)^\dagger c(u)=\norm u^2$ give
+\begin{equation*}
+\norm u^2=\tr Yc(u)Ac(v)^\dagger\le\norm u\,\tau^{1/2}\,\bra v\gamma_\uparrow\ket v^{1/2} .
+\end{equation*}
+So $\beta^2\le\tau\gamma_\uparrow$. The square root is monotone, hence $\beta\le\tau^{1/2}\sqrt{\gamma_\uparrow}$, and the
+diagonal element $i$ of this is $\tau\le\tau^{1/2}g$. The arithmetic mean of the two factors above is at least their
+geometric mean, and Eq.~(\ref{eq:meet}) follows. Multiply it by $U_i$ and sum. \qed
+
+For two equal atoms with two electrons M\"uller's expression is known to be exact \cite{Kamil2016}. We have not found the general
+statement in the literature. Since the expression is convex, its minimum gives certain lower bounds for Hubbard's model on
+any graph.
+
+The theorem ends as soon as electrons on different atoms repel each other. Put two molecules side by side, each with two equal atoms and two electrons.
+M\"uller's expression is exact for one of them, and for both together it gives twice that
+energy plus the average repulsion between them. The true energy is lower whenever the repulsion between the molecules
+depends on the positions of the electrons. This is the attraction of Sec.~\ref{sec:four} in a small model.
+
+\section{Why it was not seen}
+\label{sec:why}
+
+Two effects hide the missing pairs in atoms and ordinary molecules.
+
+\emph{Small charges.} For neutral atoms $1/Z$ is not small. M\"uller's expression then gains too much energy inside each
+shell. For ten electrons this effect dominates up to $Z\approx50$.
+
+\emph{Open shells.} If the last shell is only partly filled, the two energies differ already in first order, that is, by an
+amount proportional to $Z$. We diagonalized the repulsion within the shell and compared the result with the minimum of
+M\"uller's expression. For one nucleus with 3 to 28 electrons the difference is positive except for the closed shells $N=10$
+and 28 [Fig.~\ref{fig:atoms}(c)]. For a single electron outside closed shells the reason is simple. In M\"uller's
+expression it is divided between the two spins, and its exchange energy with the filled orbitals is multiplied by
+$2\sqrt{1/2}=\sqrt2$. So $\EM$ is lower than $E_0$ by at least $(\sqrt2-1)K$ in leading order, where $K>0$ is this exchange
+energy. It grows like $Z$. That is why the odd electron in Sec.~\ref{sec:four} has to be far away.
+
+\section{What Lean has checked}
+\label{sec:lean}
+
+The parts of the argument that concern finite sums were formalized in Lean~4 \cite{Lean4} with the library mathlib
+\cite{mathlib}. Table~\ref{tab:lean} lists the statements. In the first four lines space is replaced by a finite set of
+points, with any Hermitian one-electron matrix and any positive semidefinite repulsion. No step is left open, and only the
+three standard axioms of mathlib are used. The integrals and limits of the Coulomb problem, that is,
+Theorems~\ref{thm:main} to \ref{thm:strong}, are proved on paper and have not been formalized.
+
+\begin{table}[t]
+\caption{Statements checked by Lean~4.}
+\label{tab:lean}
+\begin{ruledtabular}
+\begin{tabular}{p{0.45\columnwidth}p{0.47\columnwidth}}
+Name & Statement\\
+\colrule
+\cell{\lean{two\_electrons}, \lean{pauli}} & \cell{$\EM(\gamma)\le\langle H\rangle$ for every state of two electrons; its $\gamma$ is admissible}\\
+\cell{\lean{partner\_floor}} & \cell{Eq.~(\ref{eq:floor})}\\
+\cell{\lean{shell}, \lean{shell\_constant}, \lean{inside\_shell}} & \cell{Eqs.~(\ref{eq:shell}), (\ref{eq:hffloor}), and (\ref{eq:squares})}\\
+\cell{\lean{mueller\_correlation}, \lean{mueller\_correlation\_gap}} & \cell{a finite version of Eq.~(\ref{eq:floor2}), without error term}\\
+\cell{\lean{three\_electrons}} & \cell{two rows of two atoms, $0.98\le u\le1$: M\"uller's energy is too high}\\
+\cell{\lean{mueller\_too\_high}} & \cell{the same for three spin states on two atoms}\\
+\cell{\lean{meet\_floor}, \lean{mueller\_below}} & \cell{Eq.~(\ref{eq:meet}) and Theorem~\ref{thm:hubbard}}\\
+\cell{\lean{one\_molecule}, \lean{every\_pair}} & \cell{two molecules side by side: M\"uller's energy is too high}\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\section{Discussion}
+
+M\"uller's expression is a lower bound for one and two electrons, and for no larger number. What it lacks is the
+correlation between electrons that are not each other's partner. This has two consequences.
+
+First, the same nuclei show that many other functionals are not lower bounds either. In terms of the eigenvalues $n_i$
+of $\gamma$ the last term of Eq.~(\ref{eq:mueller}) is $-\frac12\sum_{ij}\sqrt{n_in_j}\,K_{ij}$, where $K_{ij}\ge0$ are the exchange
+integrals of the eigenfunctions. A functional with other weights $f(n_i,n_j)\le\sqrt{n_in_j}$ is never below
+M\"uller's. The functionals of Goedecker and Umrigar \cite{Goedecker1998}, Cs\'anyi and Arias \cite{Csanyi2000},
+Cs\'anyi, Goedecker, and Arias \cite{Csanyi2002}, and Gritsenko, Pernal, and Baerends \cite{Gritsenko2005} are of this kind, and so is
+the power functional \cite{Sharma2008} with exponents of at least $\frac12$. For each of them and every $N\ge3$ there are
+nuclei for which its energy is too high by as much as one wants.
+
+Second, a bound that is certain for all molecules must know about all pairs. One matrix of partners is not enough. This is
+what the more expensive methods based on the two-electron density matrix provide \cite{Nakata2001,Mazziotti2004}.
+
+Our results have limits. The nuclei of the theorems are far from chemistry: their charges are large, or their number is. The
+violations are large in hartree but small compared with the total energy, which grows like $Z^2$. The value of $Z$ from which
+on Theorem~\ref{thm:ten} holds is known only numerically, and relativity is left out. For neutral atoms and molecules we claim nothing. There all calculations that we know
+find $\EM<E_0$, and whether this is a law is the question that remains.
+
+\begin{acknowledgments}
+The mathematical arguments, the code and the text of this manuscript were developed with the assistance of an AI system
+(Claude, Anthropic); the author is responsible for the content.
+\end{acknowledgments}
+
+\section*{Data availability}
+
+The Lean files and all programs are public at \url{https://github.com/SinanGokmen/vif-lean}.
+
+\appendix
+
+\section{Proof of Theorem~\ref{thm:strong}}
+\label{app:strong}
+
+We use the units of Sec.~\ref{sec:floor}\,B. $C,c>0$ are constants that do not depend on $\lambda$. By Hardy's inequality the
+potentials and exchange operators below are bounded.
+
+\emph{Hartree--Fock orbitals.} For a projection $P$ of rank $M$ let $v_P$ be the potential of its density $P(x,x)$ and $k_P$
+the operator with the kernel $P(x,y)/|x-y|$. Map $P$ to the projection on the first $M$ levels of $h+\lambda(2v_P-k_P)$. Near the
+projection of $h$ this is a contraction, because the change is multiplied by $\lambda$ and the gap
+$\varepsilon_{M+1}-\varepsilon_M$ is positive. The fixed point $P$ depends analytically on $\lambda$ and commutes with
+$F=h+\lambda(2v-k)$. From here on $P$, $Q=1-P$, $v$ and $k$ belong to it. With $D_0=\tr vP$ and $X_0=\tr kP$ the energy of
+its determinant is
+\begin{equation}
+\EHF=2\,\tr hP+2\lambda D_0-\lambda X_0 .
+\end{equation}
+
+\emph{The true energy from above.} Add to this determinant $\Phi$ a function $\lambda\chi$ that contains double excitations from
+$P$ to $Q$ with fixed amplitudes. One-electron operators do not connect $\Phi$ and $\chi$, the repulsion $W$ does. With
+$H_0=\sum h$ and its value $w=2\sum_i\varepsilon_i$ for $\Phi$ at $\lambda=0$,
+\begin{equation}
+E_0\le\EHF+\lambda^2\bigl(2\bra\chi W\ket\Phi+\bra\chi H_0-w\ket\chi\bigr)+C\lambda^3 .
+\end{equation}
+The bracket has the lowest value $-\ST$.
+
+\emph{M\"uller's energy from below.} Use Eq.~(\ref{eq:floor}) with $\sigma(x)=2P(x,x)$ and
+$B=\mu P-FP-\frac12\lambda PkP$, where $\mu$ is the largest eigenvalue of $FP+\frac12\lambda PkP$ on the range of $P$. Then $B\ge0$ and
+$\mu=\varepsilon_M+O(\lambda)$. From $g=F+\lambda k+B$ follows $gP=\mu P+\lambda kP-\frac12\lambda PkP$. The function $P(x,y)$ is
+multiplied by $1/\rr$ if $P$ is replaced by $k$. So
+\begin{equation}
+TP=gP+Pg-\lambda k=2\mu P-\lambda\,QkQ ,
+\end{equation}
+which is Eq.~(\ref{eq:shell}). The two constants in Eq.~(\ref{eq:floor}) are
+$2\,\tr B+2\lambda D_0=2M\mu-\EHF$. Hence for every admissible $\gamma$ with any number $N$ of electrons
+\begin{equation}
+\EM(\gamma)\ge\EHF+\mu(N-2M)+\tfrac12\bra\psi T-2\mu\ket\psi .
+\label{eq:hffloor}
+\end{equation}
+
+\emph{Within the shell.} At $\lambda=0$ the lowest level of $T$ is $2\varepsilon_M$. It belongs to all of $P\otimes P$, and the rest
+of the spectrum is higher by at least the gap. A function in $P\otimes P$ is a matrix $s=PsP$. Write $1/|x-y|=\int d\nu(p)\,e^{ip(x-y)}$ with
+$d\nu\ge0$ and $f_p=Pe^{ipx}P$. Then
+\begin{equation}
+\bra sT\ket s-2\mu\norm s^2=\frac\lambda2\int d\nu(p)\,\norm{f_ps-sf_p}^2\ge0 .
+\label{eq:squares}
+\end{equation}
+This is zero only if $s$ commutes with $PwP$ for every function $w(x)$, and then with the projection on the vector
+$\vec\varphi(x)=(\varphi_1(x),\dots,\varphi_M(x))$ for every $x$. The matrices with this property form an algebra that contains
+their adjoints, so let $s$ be Hermitian. Every $\vec\varphi(x)$ is an eigenvector of $s$. It is continuous and never zero, because
+$\varphi_1>0$. So its eigenvalue is the same for all $x$. The vectors $\vec\varphi(x)$ span the whole space, and $s$ is a
+multiple of $P$. In other words, $T-2\mu\ge c\lambda$ on the part of $P\otimes P$ that is orthogonal to the function $P$.
+
+\emph{Outside the shell.} $T$ does not act on the spin. For each pair of spin indices write
+$\psi=\alpha P/\sqrt M+s+w$ with $s$ in $P\otimes P$ orthogonal to $P$, and $w$ outside $P\otimes P$. By Eq.~(\ref{eq:shell}) $P$ is
+coupled only to $w$, through $-\lambda QkQ$. The coupling between $s$ and $w$ is at most $C\lambda\norm s\norm w$. This costs at
+most $c\lambda\norm s^2+C\lambda\norm w^2$ and is paid by the diagonal terms of $s$ and $w$. Minimizing over $w$ gives
+\begin{multline*}
+\bra\psi T-2\mu\ket\psi\ge-\frac{\lambda^2}M\sum|\alpha|^2\sum_{ab}\frac{K_{ab}^2}{\varepsilon_a+\varepsilon_b-2\varepsilon_M}\\
+-C\lambda^3\norm\psi^2,
+\end{multline*}
+where the first sum runs over the spins. It is at most $\norm{P\psi P}^2\le\Tr P\gamma\le2M$, because $\gamma\le1$. So
+\begin{equation}
+\EM(\gamma)\ge\EHF+\mu(N-2M)-\lambda^2\SM-C\lambda^3(1+N)
+\label{eq:floor2}
+\end{equation}
+for every admissible $\gamma$. With $N=2M$ we obtain $E_0-\EM\le\lambda^2(\SM-\ST)+o(\lambda^2)$, in units of $Z^2=\lambda^{-2}$ hartree. This
+is all that the counterexamples need.
+
+\emph{Equality.} The filled shell is not degenerate, so $E_0$ has an ordinary perturbation series, and its term of second order
+beyond $\EHF$ is $-\lambda^2\ST$. For $\EM$ take $\sqrt\gamma=P+\lambda q-\lambda^2z$ for each spin with
+$q_{ab}=K_{ab}/(\varepsilon_a+\varepsilon_b-2\varepsilon_M)$, which is a positive matrix, and $z\ge0$ on the level $\varepsilon_M$ with $2\,\tr z=\tr q^2$. Up to higher
+orders this $\gamma$ is admissible and has the energy $\EHF-\lambda^2\SM$. \qed
+
+\section{Proof of Theorem~\ref{thm:main}(a)}
+\label{app:four}
+
+\emph{Equation~(\ref{eq:london}).} For large $r$ the first $M$ levels are close to $-\frac12$, up to a common shift of order $1/r$,
+and the others are higher by a fixed amount. So the kernel of $P$ decays exponentially, with constants that do not depend on $r$ \cite{Combes1973}.
+Projecting the 1s orbitals of the nuclei on the range of $P$ and orthonormalizing them symmetrically gives orbitals $A_k$ that decay
+exponentially and are carried into each other by the rotations of the polygon. They have the same energy $\varepsilon$, and the matrix elements of $h$ between them
+are $O(e^{-cr})$. So all $\varepsilon_i$ in $\ST$ and $\SM$ may be replaced by $\varepsilon$. With $\sum_iu_{ii}$ for $K$ this gives
+$\ST=\sum_{kl}(2\bra{u_{kl}}G\ket{u_{kl}}-\bra{u_{kl}}G\ket{u_{lk}})$ and $\SM=\sum_{kl}\bra{u_{kk}}G\ket{u_{ll}}$, and the terms with $k=l$ cancel. The kernel of $G$ decays
+exponentially too, which makes the last two products in Eq.~(\ref{eq:london}) exponentially small. The first is at least $c/R^6$: test $G$ with
+$zA_k(x)\,z'A_l(y)$, where $z$ and $z'$ are the coordinates of the two electrons perpendicular to the plane of the nuclei. London's
+expansion gives $C_6/R^6$ for it.
+
+\emph{Even $N=2M$.} Put nuclei of charge $Z$ at $(p_k,\pm\ell/2)/Z$, where $p_1,\dots,p_M$ are the corners of a regular polygon with
+side $s$ in the plane $z=0$ (two points for $M=2$). $C,c,\kappa>0$ do not depend on $\ell$ and $s$. One electron has $2M$
+levels near $-\frac12$ and a fixed gap above them; $M$ of the levels are even and $M$ odd under the reflection $z\to-z$. As above there are
+orthonormal orbitals that decay exponentially, one even $A_k$ and one odd $B_k$ for each pair $k$ of nuclei, with energies $e_A$ and
+$e_B=e_A+\delta$. We choose $\kappa$ so small that between different pairs all matrix elements are at most $Ce^{-4\kappa s}$.
+
+How far apart should the pairs be? For $s\ge\ell$ we have $\delta\le Ce^{-c\ell}$, because all nuclei are equivalent. For $s\to\infty$ and fixed $\ell$,
+$\delta$ goes to the distance of the two lowest levels of a single pair of nuclei, which is positive, because the lowest state has no
+change of sign. So for every constant $C_1\ge1$ there is a smallest $s\ge C_1\ell$ with $\delta(s')\ge e^{-\kappa s'}$ for all $s'\ge s$. Take this one.
+Either $s=C_1\ell$ or $\delta=e^{-\kappa s}$. In both cases
+\begin{equation}
+e^{-\kappa s}\le\delta\le Ce^{-cs} .
+\label{eq:apart}
+\end{equation}
+The even levels lie within $C\delta^4$ of $e_A$ and the odd ones within $C\delta^4$ of $e_B$. So the $M$ even levels are the lowest, the
+shell is closed, and Theorem~\ref{thm:strong} applies. Replacing all filled levels in the denominators by $e_A$ changes the sums by $O(\delta^2)$, and
+Eq.~(\ref{eq:london}) holds with this error.
+
+Split $G$ into its part on the functions $B_m(x)B_n(y)$ and the rest. The rest has a fixed gap. It is positive, its kernel decays exponentially, and
+so it adds only $O(e^{-cs})$ to the last two products in Eq.~(\ref{eq:london}). On the functions $B_mB_n$ we have $G=1/(2\delta)+O(\delta^2)$, and the overlap of
+$B_mB_n$ with $u_{kl}$ is $O(\delta^4)$ unless $m=k$ and $n=l$. So the last two products are $o(1)$, the first is at least
+$V_{kl}^2/(2\delta)-o(1)$, and Eq.~(\ref{eq:stretched}) follows. $A_kB_k$ is half the difference of two unit charges at the two ends of pair $k$, up to exponentially
+small terms. If $C_1$ is large, two neighboring pairs have $V_{kl}\ge c\,\ell^2/s^3$. By Eq.~(\ref{eq:apart}) the sum in Eq.~(\ref{eq:stretched}) is at
+least $c\,\ell^4s^{-6}e^{cs}$, which has no bound for $\ell\to\infty$. \qed
+
+\emph{Odd $N=2M+1$.} Take nuclei as above with $\ST-\SM\ge a+1$. Add one nucleus of charge $\zeta Z$ at the distance $r/Z$. The product of the
+state with $2M$ electrons at the pairs and one electron at the new nucleus shows that for $r\to\infty$
+\begin{equation}
+E_0\le\EHF-\lambda^2\ST-\tfrac12\zeta^2+o(\lambda^2) .
+\end{equation}
+For M\"uller's energy use Eq.~(\ref{eq:floor}) for all nuclei together. The reference density is that of the shell plus $\varphi^2$, where $\varphi$ is the
+lowest orbital of the new nucleus alone, and $B$ is the penalty of the shell. Near the new nucleus the pair operator is
+$T'=g'_1+g'_2-\lambda/\rr$ with $g'=-\frac12\Delta-\zeta/|x|+\lambda v'$, where $x$ is measured from this nucleus and $v'$ is the potential of
+$\varphi^2$. Its lowest level is
+\begin{equation}
+t'=-\zeta^2+\lambda D'-\lambda^2S'+O(\lambda^3),
+\end{equation}
+with $D'=D(\varphi^2,\varphi^2)$ and $S'=\sum_{ab}\langle11|ab\rangle^2/(\varepsilon_a+\varepsilon_b-2\varepsilon_1)$ for this nucleus. (Single excitations do not
+appear in second order, because $v'$ and $1/\rr$ cancel there.) The sum does not depend on $\zeta$ and is $S'=0.0467$. Now choose $\zeta$ such that
+$t'=2\mu$. Then an electron has the same price at both places. This is possible, because $t'$ is a continuous function of $\zeta$ that goes from 0 to $-\infty$.
+
+Cut space with smooth functions into the neighborhoods of the two groups of nuclei and the rest. This costs $O(r^{-2})$. Let $\psi=\sqrt\gamma$ for any admissible $\gamma$.
+
+(1) One particle is in the rest. There $h\ge-\frac12\Delta-C/r$, and $-\frac12\Delta-\lambda/|x-y|\ge-\frac12\lambda^2$. For the other particle
+$g\ge\mu-C/r$. So $T-2\mu\ge-\mu-\frac12\lambda^2-C/r>0$.
+
+(2) The particles are near different groups. Then $T-2\mu\ge-C/r$. At the pairs $g\ge\mu$, because there $PgP=\mu P+\frac12\lambda PkP$ and everything else is
+higher. At the new nucleus $g'\ge\mu$, because its lowest level $-\frac12\zeta^2+\lambda D'+O(\lambda^2)$ is above $\frac12t'$.
+
+(3) Both are near the new nucleus. Then $T-2\mu\ge-C/r$ by the choice of $\zeta$.
+
+(4) Both are near the pairs. This is Appendix~\ref{app:strong}, which uses $\gamma\le1$ but not the number of electrons.
+
+The constants add up as in Eq.~(\ref{eq:hffloor}). For $r\to\infty$ every admissible $\gamma$ with $N$ electrons satisfies
+\begin{align}
+\EM(\gamma)&\ge\EHF-\lambda^2\SM+\mu-\tfrac12\lambda D'-C\lambda^3\nonumber\\
+&=\EHF-\lambda^2\SM-\tfrac12\zeta^2-\tfrac12\lambda^2S'-C\lambda^3 .
+\end{align}
+So the limit of $E_0-\EM$ is at most $\SM-\ST+\frac12S'<-a$. (If all charges are to be integers, one can take the integer nearest to $\zeta Z$ and adjust
+$\ell$ instead, by an amount that vanishes for $Z\to\infty$.) \qed
+
+\section{Proof of Theorem~\ref{thm:main}(b)}
+\label{app:three}
+
+$C,c>0$ do not depend on $L$, and $g$ is fixed. Recall $\lambda=g/(L\ln L)$. The nuclei have the charge $\lambda$ in the units used here and are
+$\lambda$ apart on each circle.
+
+\emph{Smearing the nuclei.} Let $V$ be the attraction of the nuclei and $V'$ that of the same charge spread evenly over the circles. At a distance $r\ge\lambda$
+from the circles $|V-V'|\le C(\lambda/r)^4$, because the sum over the nuclei is a trapezoidal rule for a smooth periodic function. Closer to a circle $|V-V'|$ is at most
+$\lambda$ over the distance from the nearest nucleus plus $C(1+\ln(\lambda/r))$. In a tube of radius $r\le\frac12$ around a curve
+$\int|f|^2\le Cr^2\ln(1/r)(\norm f^2+\norm{\nabla f}^2)$. With this and Hardy's inequality
+\begin{equation}
+|\bra fV-V'\ket f|\le C\lambda^2\ln\tfrac1\lambda\,\bigl(\norm f^2+\norm{\nabla f}^2\bigr).
+\label{eq:smear}
+\end{equation}
+The factor is $o(L^{-2})$.
+
+\emph{One electron.} Let $h'$ be $h$ with $V'$ instead of $V$. In cylindrical coordinates $(\varrho,\varphi,z)$ around the axis
+$h'=h_\perp-\frac12\varrho^{-2}\partial_\varphi^2$. Near a circle $-V'$ is $2\ln r$ plus a constant plus terms that vanish for $L\to\infty$. So $h_\perp$ has two lowest
+levels, one for each circle, and the others are higher by a fixed amount. The two circles are mirror images, so the two levels differ only by tunneling, $O(e^{-cd})$, which is
+smaller than every power of $1/L$. Let $e$ be the lowest level, $\Phi_1$ and $\Phi_2$ the lowest states at the two circles, cut off at the distance $d/3$ and normalized, and $\Pi$ the projection on them. For a positive
+operator $A$ one has $A\ge\Pi(\Pi A^{-1}\Pi)^{-1}\Pi$. With $A=\varrho^{-2}$ this gives $\varrho^{-2}\ge(L+d)^{-2}\Pi$, because $\Phi_1$ and $\Phi_2$ do not overlap and
+vanish for $\varrho>L+d$. Hence
+\begin{equation}
+h'-e\ge c(1-\Pi)+\frac{1-o(1)}{2L^2}(-\partial_\varphi^2)\Pi-o(L^{-2}) .
+\label{eq:one}
+\end{equation}
+Since $V'+e\le C-\frac14\Delta$, also $-\Delta\le4(h'-e)+C$. So by Eq.~(\ref{eq:smear}) $h$ satisfies Eq.~(\ref{eq:one}) as well.
+
+\emph{Two electrons.} For $f,f'\in\{1,2\}$ let $w_{ff'}(\varphi-\varphi')$ be the average of $\lambda/|x-y|$ over $\Phi_f^2$ and $\Phi_{f'}^2$ at given angles. If
+$\eta$ is the distance of the two points at equal angles, then $|x-y|^2=\eta^2+4\varrho\varrho'\sin^2\frac{\varphi-\varphi'}2$. For $f=f'$ typical values of $\eta$ are of
+order 1, for $f\ne f'$ of order $d$. This gives Eq.~(\ref{eq:log}) for the integral of $w_{ff'}$, and
+$w_{ff'}(\varphi)\le C\lambda/(L|\varphi|)$. For a function $\Theta$ of two angles
+\begin{equation*}
+\int|\Theta(\varphi+\beta,\varphi)-\Theta(\varphi,\varphi)|^2d\varphi\le C|\beta|\,\norm\Theta_{H^1}^2 ,
+\end{equation*}
+and therefore, for $f=f'$ and for $f\ne f'$ alike,
+\begin{equation}
+\Bigl|L^2\bra\Theta w_{ff'}\ket\Theta-2g\!\int\!|\Theta(\varphi,\varphi)|^2d\varphi\Bigr|\le o(1)\norm\Theta_{H^1}^2 .
+\label{eq:contact}
+\end{equation}
+
+\emph{The true energy from above.} Give the three electrons the spins $\uparrow,\downarrow,\uparrow$ and the function
+\begin{equation*}
+\Phi_1(x_1)\,\Phi_1(x_2)\,\Phi_2(x_3)\,\Theta(\varphi_1,\varphi_2,\varphi_3),
+\end{equation*}
+where $\Theta$ is the ground state of Eq.~(\ref{eq:liebliniger}). A permutation other than the identity turns it into a function with other spins or with
+another support, and $H$ is local and does not act on the spin. So antisymmetrizing does not change the energy. By Eqs.~(\ref{eq:smear}) and (\ref{eq:contact}) it is $3e+L^{-2}(E_3(g)+o(1))$.
+
+\emph{M\"uller's energy from below.} Use Eq.~(\ref{eq:floor}) with $B=0$ and the density $\sigma$ of $\frac32$ electrons in each of $\Phi_1$ and $\Phi_2$, uniform along
+the circles. Its potential satisfies $\lambda v_\sigma\le C/L^2$, and averaged over $\Phi_f^2$ it is $(3g/\pi+o(1))L^{-2}$. Split a normalized function $\psi$ of two particles
+into $u=(\Pi\otimes\Pi)\psi$ and $w=\psi-u$. By Eq.~(\ref{eq:one}) $w$ costs $c\norm w^2$. The mixed terms of $\lambda v_\sigma$ are at most $CL^{-2}\norm u\norm w$. Since
+$1/\rr$ is positive, for every $\epsilon>0$
+\begin{equation*}
+\bra\psi\tfrac\lambda{\rr}\ket\psi\le(1+\epsilon)\bra u\tfrac\lambda{\rr}\ket u+(1+\tfrac1\epsilon)\lambda\norm w\,\norm{\nabla_1w} ,
+\end{equation*}
+where $\bra w1/\rr\ket w\le\norm w\norm{\nabla_1w}$ was used. It is enough to consider $\psi$ with $\bra\psi T\ket\psi\le2e+1$. For them $\norm{\nabla\psi}$ and
+$\norm{\nabla w}$ are bounded, so the last term is at most $\frac c2\norm w^2+C_\epsilon\lambda^2$, and $\lambda^2=o(L^{-2})$. What remains is $u$. The functions $\Phi_1$ and $\Phi_2$ do not
+overlap, so the four pairs of circles do not mix, and for each of them Eq.~(\ref{eq:contact}) leaves two particles on one circle with the attraction $-2g\,\delta$. Their lowest
+level is $-\kappa^2$, with the wave function $\cosh\kappa(\pi-|\varphi-\varphi'|)$ and $\kappa\tanh\pi\kappa=g$. Letting first $L\to\infty$ and then $\epsilon\to0$ we get
+\begin{equation}
+T\ge2e+L^{-2}\Bigl(\frac{6g}\pi-\kappa^2-o(1)\Bigr).
+\end{equation}
+The last constant in Eq.~(\ref{eq:floor}) is $\frac12\lambda D(\sigma,\sigma)=\frac32(3g/\pi+o(1))L^{-2}$. With $\norm\psi^2=3$ this gives Eq.~(\ref{eq:kappa}).
+
+\emph{Small $g$.} $E_3$ is $3\cdot2g/2\pi$ in first order. In second order each pair gives $-\sum_{m\ne0}(g/\pi)^2/m^2=-g^2/3$, and different pairs do not interfere, because
+they reach different states. From $\kappa\tanh\pi\kappa=g$ follows $\kappa^2=g/\pi+g^2/3+O(g^3)$. This gives the comparison in the text. \qed
+
+\section{Proof of Eq.~(\ref{eq:ten})}
+\label{app:ten}
+
+The five filled orbitals are 1s, 2s and 2p of hydrogen. Products of these with functions $r^pe^{-\alpha r}$ have rational Coulomb integrals if the exponents are rational.
+Floating-point numbers were used only to suggest trial functions. Whatever these are, the following bounds hold, and they were evaluated with exact fractions.
+
+\emph{$\ST$ from below.} Let $\mathsf v$ collect the numbers $\langle ij|ab\rangle$, let $\mathsf D$ multiply by the denominators, and let $\mathsf X$ exchange $a$ and $b$. Then
+$\ST=\bra{\mathsf v}\mathsf D^{-1}(2-\mathsf X)\ket{\mathsf v}$. The operator $2-\mathsf X$ is positive and commutes with $\mathsf D$, so every trial function $\mathsf t$ gives \cite{Hylleraas1930}
+\begin{equation}
+\ST\ge2\bra{\mathsf t}(2-\mathsf X)\ket{\mathsf v}-\bra{\mathsf t}\mathsf D(2-\mathsf X)\ket{\mathsf t} .
+\end{equation}
+The trial functions are Laguerre functions with angular momentum $l\le8$, made orthogonal to 1s, 2s and 2p.
+
+\emph{$\SM$ from above.} Let $\mathsf A=h_1+h_2+\frac14$ on $Q\otimes Q$ and read $K$ as a function in this space. For every $\mathsf x$ in it
+\begin{multline}
+\SM=\bra K\mathsf A^{-1}\ket K=2\langle\mathsf x|K\rangle-\bra{\mathsf x}\mathsf A\ket{\mathsf x}\\
++\bra{K-\mathsf A\mathsf x}\mathsf A^{-1}\ket{K-\mathsf A\mathsf x} .
+\end{multline}
+The last term is the error of the trial function. It must be bounded from above, that is, $\mathsf A$ from below. $K$ conserves the angular momentum. For $l=0,1$ the lowest empty level is
+$-\frac1{18}$, so $\mathsf A\ge\frac5{36}$. For $l\ge2$ use Hardy's inequality and $-\frac1r+\frac18\ge-\frac2{r^2}$ (the difference is a square). With $m=(l+\frac12)^2-4$ this gives
+$\mathsf A\ge\frac m2(r_1^{-2}+r_2^{-2})\ge m/(r_1r_2)$. The bound consists of 0.40783 from the trial functions with $l\le8$, 0.00503 from their error, 0.00265 from $8<l\le60$ with $\mathsf x=0$, and
+0.00005 from $l>60$. For the last part let $r<R$ be the two radii, $u_i$ the radial functions and $\rho=u_{1s}^2+u_{2s}^2+3u_{2p}^2$. Then
+$|K_l|\le[\rho(r)\rho(R)]^{1/2}\,r^{l-1}/[(2l-1)R^l]$, with $\rho\le1.35$ and $\int r\rho\,dr=45/2$. The sum is 0.41556. \qed
+
+\section{Numerical methods}
+\label{app:num}
+
+\emph{Stretched pairs} [Fig.~\ref{fig:atoms}(a)]: the sums of Theorem~\ref{thm:strong} in Gaussian orbitals (aug-cc-pVQZ for hydrogen) with integrals from PySCF \cite{PySCF}. For finite $Z$
+full configuration interaction in the same orbitals was compared with the floor (\ref{eq:hffloor}); with $\ell=12$ and $s=28$ it lies 0.023 hartree below the floor for $Z=3\times10^4$.
+\emph{One nucleus} [Fig.~\ref{fig:atoms}(b), Table~\ref{tab:shells}]: radial functions in B-splines, partial waves summed with an extrapolation in $l$. For the
+neutral helium atom a trial matrix in the same basis gives $\EM\le-2.9188$ hartree, the true energy is $-2.9037$. \emph{Partly filled shells} [Fig.~\ref{fig:atoms}(c)]:
+diagonalization of the repulsion within the shell $n=2$ or 3, and direct minimization of Eq.~(\ref{eq:mueller}) within it. \emph{Circles} [Fig.~\ref{fig:count}(c)]: Bethe's
+equations for the true energy and Eq.~(\ref{eq:kappa}) for M\"uller's; for circles of finite size the three electrons were treated exactly with the Fourier coefficients of $1/|x-y|$.
+
+\bibliography{refs}
+
+\end{document}
