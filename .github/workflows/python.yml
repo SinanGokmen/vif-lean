@@ -1,8 +1,36 @@
 name: python
 on: [push, pull_request]
 jobs:
-  tests:
+  run:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        program:
+          - test_vifx.py
+          - holdout.py
+          - spin.py
+          - test_many.py
+          - rings.py
+          - correlated.py
+          - polycycle.py
+          - ring_reversal.py
+          - dirac.py
+          - dirac_molecule.py
+          - reactions.py
+          - radicals.py
+          - magnet.py
+          - lattice.py
+          - metal.py
+          - colour.py
+          - floor.py
+          - mueller_atom.py
+          - mueller_proof.py
+          - mueller_circles.py
+          - mueller_cases.py
+          - make_figures.py
+          - law_figures.py
+          - ../paper/make_figures.py
     defaults:
       run:
         working-directory: python
@@ -11,28 +39,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -r ../requirements.txt
-      - run: python test_vifx.py
-      - run: python holdout.py
-      - run: python spin.py
-      - run: python test_many.py
-      - run: python rings.py
-      - run: python correlated.py
-      - run: python polycycle.py
-      - run: python ring_reversal.py
-      - run: python dirac.py
-      - run: python dirac_molecule.py
-      - run: python reactions.py
-      - run: python radicals.py
-      - run: python magnet.py
-      - run: python lattice.py
-      - run: python metal.py
-      - run: python colour.py
-      - run: python floor.py
-      - run: python mueller_atom.py
-      - run: python mueller_proof.py
-      - run: python mueller_circles.py
-      - run: pip install pyscf && python mueller_cases.py
-      - run: python ../paper/make_figures.py
-      - run: python make_figures.py
-      - run: python law_figures.py
+      - run: pip install -r ../requirements.txt pyscf
+      - run: python ${{ matrix.program }}

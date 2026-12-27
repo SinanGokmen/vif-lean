@@ -181,7 +181,7 @@ The terms with $k = l$ cancel. In the last two products the functions live in di
 $\eta = zA_k(x) z'A_l(y)$, where $z$ and $z'$ are the coordinates of the two electrons perpendicular to the plane of the nuclei (for $M = 2$: to any plane that contains both). The orbitals of $P$ are even in $z$, so $\eta$ lies in $Q\otimes Q$. The overlap $\langle\eta|u_{kl}\rangle$ is the interaction of two dipoles, $c/R^3$ to leading order, and therefore
 $\langle u_{kl}|G|u_{kl}\rangle \ge c/R^6$. A power beats an exponential. London's expansion gives $C_6/R^6$ for this product. ∎
 
-*Proof of (b), even $N = 2M$.* Put nuclei of charge $Z$ at $(p_k, \pm\frac\ell2)/Z$, where $p_1,\dots,p_M$ are the corners of a regular polygon with side $s$ in the plane $z = 0$: a rectangle for four electrons, a prism for more. $c, C > 0$ and $\kappa > 0$ do not depend on $\ell$ and $s$.
+*Proof of (b), even number of electrons.* Let $N = 2M$. Put nuclei of charge $Z$ at $(p_k, \pm\frac\ell2)/Z$, where $p_1,\dots,p_M$ are the corners of a regular polygon with side $s$ in the plane $z = 0$: a rectangle for four electrons, a prism for more. $c, C > 0$ and $\kappa > 0$ do not depend on $\ell$ and $s$.
 One electron has $2M$ levels near $-\frac12$ and a fixed gap above them. $M$ of the levels are even and $M$ are odd under the reflection $z \to -z$. As in (a) there are orthonormal orbitals that decay exponentially, now one even $A_k$ and one odd $B_k$ for each pair $k$ of nuclei. Let $e_A$ and
 $e_B$ be their energies and $\delta = e_B - e_A$. Between different pairs all matrix elements are at most $Ce^{-4\kappa s}$.
 
@@ -208,7 +208,7 @@ S_T - S_M \ge \frac1\delta\sum_{k\ne l}V_{kl}^2 - o(1),\qquad V_{kl} = \iint\fra
 
 $A_kB_k$ is half the difference of two unit charges at the ends of pair $k$. It has the dipole $\frac\ell2 + O(1)$, so $V_{kl} \ge c\ell^2/s^3$. With (5) the sum is at least $c\ell^4s^{-6}e^{cs}$, which has no bound for $\ell \to \infty$. ∎
 
-*Proof of (b), odd $N = 2M+1$.* Take a prism as above with $S_T - S_M \ge a+1$. Add one nucleus of charge $\zeta Z$ at the distance $r/Z$. The trial state with $2M$ electrons on the prism and one at the new nucleus shows that for $r \to \infty$
+*Proof of (b), odd number of electrons.* Let $N = 2M+1$. Take a prism as above with $S_T - S_M \ge a+1$. Add one nucleus of charge $\zeta Z$ at the distance $r/Z$. The trial state with $2M$ electrons on the prism and one at the new nucleus shows that for $r \to \infty$
 
 ```math
 E_0 \le E_{HF} - \lambda^2S_T - \tfrac12\zeta^2 + o(\lambda^2) .
