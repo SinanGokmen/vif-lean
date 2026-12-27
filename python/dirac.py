@@ -159,12 +159,13 @@ class Atom:
                     e = s.rel[l, k][i]; m = brentq(lambda m: levels(V+T/m, S, i, i)[0][0]-e, .99, 1.4, xtol=1e-10)
                     yield name(i+l+1, l, k), s.nr[l, None][i], direct[i], ind[i], e, m
     def regular(s, r1=1e-5):
-        """(level, Dirac, IORA, ZORA) in the atom's own potential, one common basis"""
-        m = Radial(r1); V = m.resample(s.m1.r, s.f1)/m.r; g = 2*C*C
+        """(level, Dirac, IORA, ZORA) in the atom's own potential, one common basis. IORA and ZORA are computed from M x = u (H - b M) x with b below
+        all levels. There the huge kinetic energies of the basis do no harm: the rounding error is 1e-11 hartree instead of 3e-5."""
+        m = Radial(r1); V = m.resample(s.m1.r, s.f1)/m.r; g = 2*C*C; b = -2.*s.Z**2; low = lambda H, M, n: b-1/levels(-M, H-b*M, 0, n-1)[0]
         for l, o in enumerate(s.shells):
             for k in kappas(l):
                 S, T, U, W = m.matrices(l, V, k); d = 1/np.sqrt(np.diag(T)); X = d[:, None]*np.linalg.solve((T-W/(2*g))*d*d[:, None], T*d[:, None]); H, n = U+sym(T@X), len(o)
-                for i, e in enumerate(zip(dirac(S, T, U, W, n)[0], levels(H, S+sym(X.T@T@X)/g, 0, n-1)[0], levels(H, S, 0, n-1)[0])): yield (name(i+l+1, l, k), *e)
+                for i, e in enumerate(zip(dirac(S, T, U, W, n)[0], low(H, S+sym(X.T@T@X)/g, n), low(H, S, n))): yield (name(i+l+1, l, k), *e)
 
 # ---------------------------------------------------------------- hydrogen-like ions and the dive
 def hydrogen(Z, n, kappa, c=C): return c*c*((1+(Z/c/(n-abs(kappa)+np.sqrt(kappa**2-(Z/c)**2)))**2)**-.5-1)
@@ -202,5 +203,6 @@ if __name__ == "__main__":
             s, d = ("6s", "5d5/2") if symbol == "Au" else ("5s", "4d5/2"); print("  gap from d5/2 to s in eV:", *(f"{w} {EV*(T[s][0][i]-T[d][0][i]):.2f}" for i, w in enumerate(("without", "direct only", "indirect only", "both"))), sep="  ")
         else: print("  gap from 6s to the first 6p in eV:", *(f"{w} {EV*(T['6p1/2'][0][i]-T['6s'][0][i]):.2f}" for w, i in (("without", 0), ("with", 3))), sep="  ")
         if symbol == "Au":
-            R = list(a.regular()); ok = sum(z <= i+1e-7 <= d+2e-7 for _, d, i, z in R); assert ok == len(R); print(f"  ZORA <= IORA <= Dirac in {ok} of {len(R)} levels;  1s: ZORA {R[0][3]-R[0][1]:.1f}, IORA {R[0][2]-R[0][1]:.1f};  6s: ZORA {R[5][3]-R[5][1]:.5f}")
+            R = list(a.regular()); assert all(z < i+1e-9 and i < d+1e-6 for _, d, i, z in R)      # rounding: 1e-11 for ZORA and IORA, 1e-7 for Dirac
+            print(f"  ZORA <= IORA <= Dirac in all {len(R)} levels;  1s: ZORA {R[0][3]-R[0][1]:.1f}, IORA {R[0][2]-R[0][1]:.1f};  6s: ZORA {R[5][3]-R[5][1]:.5f}")
     z = critical_charge(); assert (sunk(z-1), sunk(z+1)) == (0, 1); print(f"\n1s reaches -2c^2 at Z = {z:.1f} (nucleus of finite size); levels below the edge at Z = {z-1:.0f}, {z+1:.0f}: {sunk(z-1)}, {sunk(z+1)};  2p1/2 follows at Z = {critical_charge(1, 1, 175, 200):.1f}")

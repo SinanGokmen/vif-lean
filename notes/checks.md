@@ -82,7 +82,7 @@ These are tests, not proofs. The Python code applies the proved moves but is not
   interacting cases.
 - Relativistic atoms: hydrogen-like ions agree with the exact Dirac levels to 2·10⁻⁸ (relative). All 100 orbital levels of Ag, Au and Pb agree with
   the [NIST tables](https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations) within 2·10⁻⁵ hartree, which is about the rounding error. ZORA ≤ IORA ≤ Dirac
-  holds for all 22 levels of gold.
+  holds for all 22 levels of gold. For the outermost levels IORA and Dirac differ by less than the rounding error of the Dirac levels, 10⁻⁷ hartree.
 - Relativistic molecules: Th₂¹⁷⁹⁺ (one electron, two nuclei) gives −9504.741 hartree with 396 orbitals. The value of Kullie et al., quoted
   [here](https://arxiv.org/abs/1112.1043), is −9504.757.
 
