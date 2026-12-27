@@ -12,7 +12,7 @@ All programs are in `python/`. They use fixed random seeds and stop with an erro
 | `floor.py` | [energy floors](energy_floor.md): random states, seven π systems, two ethylene molecules, more than two spin states |
 | `mueller_atom.py` | [Müller's energy](mueller.md) for filled shells around one nucleus, high and finite charge |
 | `mueller_proof.py` | the sign for ten electrons, proved with exact fractions |
-| `mueller_circles.py` | three electrons on two circles of nuclei: the limit with Bethe's equations, and circles of finite size |
+| `mueller_circles.py` | three electrons on two circles of nuclei: the limit with Bethe's equations, and circles of finite size; two rows of two atoms with one to four electrons |
 | `mueller_cases.py` | equal nuclei on regular polygons, stretched pairs, one more nucleus far away, partly filled shells; needs PySCF |
 | `holdout.py` | electron count of 18 complexes at a fixed threshold |
 | `spin.py` | spin states of 39 complexes |
@@ -23,7 +23,7 @@ All programs are in `python/`. They use fixed random seeds and stop with an erro
 | `ring_reversal.py` | where repulsion reverses the ring rule |
 | `dirac.py` | relativity: laws on random graphs, Ag, Au and Pb against NIST; `dirac.py loops` prints relativistic loops of twelve elements |
 | `dirac_molecule.py` | Th₂¹⁷⁹⁺, AgH and AuH with their shadows |
-| `draw.py`, `make_figures.py`, `law_figures.py` | drawings and figures |
+| `draw.py`, `make_figures.py`, `law_figures.py`, `../docs/visuals/make_visuals.py` | drawings and figures |
 
 ## Checks
 

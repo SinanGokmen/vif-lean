@@ -139,6 +139,7 @@ def helium():
     s = Ion(2, 8, m=1); s.floor(); x = s.x; g = x @ x.transpose(0, 2, 1); v = sum(np.tensordot(s.X[l, l, 0], g[l], 2) for l in range(s.L + 1))
     e = (2 * np.sum(s.h * g) + 2 * s.lam * v @ v - s.lam * np.sum(x * s.repel(x))) / s.lam ** 2
     print(f"helium: Mueller's energy <= {e:.4f}, true energy -2.9037 hartree\n"); assert e < -2.9037 - .01
+    return e, s.E / s.lam ** 2           # and Hartree-Fock
 
 
 def high_charge(L=(10, 12, 13, 13)):

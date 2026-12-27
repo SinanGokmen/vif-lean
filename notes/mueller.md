@@ -424,6 +424,18 @@ exchange integral. This is why the odd electron of Theorem 2 has to be far away 
 admissible (`pauli`). For three electrons it fails. A small example is a picture of part (c): two rows of two atoms side by side, and electrons that move only along their row. They repel each other with the strength 1 on an atom and $u$ between the two atoms of a column. For $0.98 \le u \le 1$ three electrons, two in one row and one in the other,
 have a state below Müller's expression for every one-electron matrix (`three_electrons`). At $u = 1$ both energies are simple numbers [paper]: the true one is $1-\sqrt7 = -1.646$, the lowest level of a matrix of size two, and Müller's is $\frac32-\frac34\sqrt{17} = -1.592$, where the floor (1) with $B = 0$ and equal charges is attained. `mueller_circles.py` computes both for other $u$.
 
+The same model shows the count of section 2 with one to four electrons ($u = 1$, no two electrons alike in row and spin) [paper]. Müller's energy is $\frac{N^2}4 - \frac N4(1+\sqrt{17})$, and the
+true energy is the lowest level of a matrix of size $N+1$:
+
+| Electrons | Pairs | Partners | True energy | Müller's energy | Difference |
+|---|---|---|---|---|---|
+| 1 | 0 | ½ | −1.0000 | −1.0308 | −0.0308 |
+| 2 | 1 | 1 | −1.5616 | −1.5616 | 0 |
+| 3 | 3 | 3/2 | −1.6458 | −1.5923 | +0.0534 |
+| 4 | 6 | 2 | −1.2473 | −1.1231 | +0.1242 |
+
+Too low for one electron, equal for two, too high from three on.
+
 **Repulsion on the atoms only.** In models with one orbital per atom and repulsion only between two electrons on the same atom, the answer is **yes** for any number of electrons. `mueller_below` proves it for every graph, every hopping (also with phases), every repulsion $U_i \ge 0$, every number of electrons and every state, not only the ground state. The expression is written with one matrix for each spin.
 `mueller_floor` turns it into a floor that one can compute. The proof bounds the chance that two electrons meet on an atom from below, by a number read from $\gamma$ (`meet_floor`), and uses nothing but the anticommutation rule.
 

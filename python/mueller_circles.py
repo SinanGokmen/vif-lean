@@ -6,7 +6,7 @@
    The true energy is that of Lieb and Liniger (1963), from Bethe's equations. Mueller's energy is g N^2 / (2 pi) - N k^2 / 2 with k tanh(pi k) = g.
 2. Across the circle. The state of an electron near a line of charge, and the splitting of its level by a second line at the distance d.
 3. Circles of finite size, with the Fourier coefficients of 1/|x-y| on them and all three electrons treated exactly.
-4. A small model with the same idea: two rows of two atoms side by side (`TwoRows.three_electrons` in Lean).
+4. A small model with the same idea: two rows of two atoms side by side (`TwoRows.three_electrons` in Lean), with one to four electrons.
     python mueller_circles.py
 """
 from itertools import combinations, permutations, product
@@ -106,7 +106,20 @@ def two_rows(us=(1., .98, .95, .9)):
     e, f = rows(1.); assert abs(e - 1 + 7 ** .5) < 1e-12 and abs(f - 1.5 + .75 * 17 ** .5) < 1e-12        # at u = 1 the floor is attained
 
 
+def one_to_four():
+    """The same model at u = 1 with N = 1..4 electrons, no two alike in row and spin: (N, true energy, Mueller's energy). The true energy is the lowest
+    level of a matrix of size N + 1 (n electrons in the first column). Mueller's energy is the floor, attained for equal charges."""
+    out = []
+    for N in (1, 2, 3, 4):
+        n = np.arange(N + 1); k = -np.sqrt(n[1:] * (N - n[:-1])); H = np.diag((n * (n - 1) + (N - n) * (N - n - 1)) / 2) + np.diag(k, 1) + np.diag(k, -1)
+        out.append((N, np.linalg.eigvalsh(H)[0], N * N / 4 - N * (1 + 17 ** .5) / 4))
+    return out
+
+
 if __name__ == "__main__":
     limit()
     finite(across())
     two_rows()
+    print("\nthe same model at u = 1\n  electrons   true energy   Mueller's energy   difference")
+    for N, e, m in one_to_four(): print(f"  {N:6d}{e:16.5f}{m:17.5f}{m - e:15.5f}"); assert [m - e < -.03, abs(m - e) < 1e-12, m - e > .05, m - e > .12][N - 1]
+    assert np.allclose(one_to_four()[2][1:], rows(1.))

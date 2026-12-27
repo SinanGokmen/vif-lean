@@ -31,6 +31,7 @@ jobs:
           - make_figures.py
           - law_figures.py
           - ../paper/make_figures.py
+          - ../docs/visuals/make_visuals.py
     defaults:
       run:
         working-directory: python

@@ -1,19 +1,91 @@
 # vif-lean
 
-**One law for counting electrons, from benzene to gold.** The theorems are proved in Lean 4, one chapter on paper. The numbers are computed in Python.
+![Is Müller's energy always too low? Two electrons: always. Three or more: not always. Hubbard model: always.](docs/visuals/cover.png)
 
-![One law, six roads](figures/one_law.png)
+**Müller's formula of 1984 gives the energy of electrons cheaply. Is it always too low? For one and two electrons yes, from three on not always.**
+
+This repository has two parts:
+
+1. [Müller's energy in six pictures](#müllers-energy-in-six-pictures): the answer to a question that Frank, Lieb, Seiringer and Siedentop left
+   open in 2007.
+2. [Counting electrons by drawing](#counting-electrons-by-drawing): Oktay Sinanoğlu's method as theorems, from benzene to the colour of gold.
+
+The proofs in `lean/` are checked by Lean 4 with Mathlib, without `sorry`, and an audit lists the axioms behind the 263 main theorems. The answer
+for real electric forces is proved on paper. The numbers are computed in Python.
+
+- Paper on the first part: [paper/main.pdf](paper/main.pdf) (10 pages, not yet peer-reviewed)
+- Author: Sinan Gökmen, Istanbul Technical University (gokmens23@itu.edu.tr)
+
+## Müller's energy in six pictures
+
+**1. A cheap number below the truth.** Electrons repel each other, so the exact energy depends on all of them at once. For ten electrons on a
+coarse grid this takes 10³⁰ numbers. Müller's formula needs one table of 10⁶ numbers. Another cheap method, Hartree–Fock, is never too low.
+Müller's formula came out too low in calculations. If this were a law, the two would trap the true energy of every molecule. Frank, Lieb,
+Seiringer and Siedentop [asked in 2007](https://arxiv.org/abs/0705.1587) whether it is one, and proved it for two electrons.
+
+![The exact energy of ten electrons needs 10³⁰ numbers, Müller's formula 10⁶. For helium the true energy lies between Müller's and Hartree–Fock.](docs/visuals/01_the_question.png)
+
+**2. Why it can fail: a count.** Electrons avoid each other, and every pair that does so lowers the energy. N electrons make N(N − 1)/2 pairs. In
+Müller's formula every electron has one partner, which makes N/2 pairs. The two counts agree only for N = 2. From three electrons on, the
+formula misses pairs. Ordinary atoms and molecules hide this, because the formula finds too much energy for the pairs that it has.
+
+![Pairs of electrons in reality and in Müller's formula: 1 and 1 for two electrons, 3 and 1½ for three, 6 and 2 for four.](docs/visuals/02_a_count.png)
+
+**3. A small example.** Take two rows of two atoms. The electrons move along their row. They repel each other on the same atom and on facing atoms.
+With three electrons the true energy is 1 − √7 = −1.646 and Müller's is (6 − 3√17)/4 = −1.592. It is too high, and Lean has checked this
+(`three_electrons`).
+
+![Four atoms with three electrons. Müller's energy is too low for one electron, exact for two and too high for three and four.](docs/visuals/03_small_example.png)
+
+**4. What the formula does not see.** Two neutral molecules attract each other, because their electrons swing in step. London explained this in
+1930. That formulas of this kind miss the attraction is [known since 2002](https://doi.org/10.1063/1.1446028). In a model of two molecules side by
+side it puts the true energy below Müller's, which is proved in Lean (`Pair.every_pair`).
+
+![The electrons of two ethylene molecules swing in step. The true energy falls when the molecules come together, Müller's does not.](docs/visuals/04_what_it_misses.png)
+
+**5. Which nuclei make it fail?** With the true electric forces there are such nuclei for every number of electrons from three on. The example for
+three electrons has very many nuclei on two circles. From four on, at most as many nuclei as electrons are enough, but their charge is huge. With ten
+electrons a single nucleus of large charge will do. All this is far from chemistry and says nothing against the formula for ordinary molecules. An
+[earlier preprint](https://doi.org/10.5281/zenodo.24884934) by Xiuzhi Yang (December 2026) claims a counterexample with three electrons and many
+nuclei, with another construction.
+
+![Three electrons on two circles of nuclei, four electrons on two stretched pairs of nuclei, ten electrons around one nucleus.](docs/visuals/05_which_nuclei.png)
+
+**6. Where it never fails.** In Hubbard's model electrons repel each other only on the same atom, and at most two fit on an atom. So one partner is
+enough. Müller's energy is never too high there, for every molecule, every number of electrons and every state. This is proved in Lean
+(`mueller_below`).
+
+![Six electrons on the ring of benzene. For every strength of the repulsion Müller's energy lies below the true one and Hartree–Fock above it.](docs/visuals/06_where_it_never_fails.png)
+
+### What is proved, and how
+
+| Electrons | They repel each other | Müller's energy is | Proof |
+|---|---|---|---|
+| two | by electric forces | never too high | known, [Frank et al. 2007](https://arxiv.org/abs/0705.1587); for finite sets of points also in Lean (`two_electrons`) |
+| any number | only on the same atom | never too high | Lean (`mueller_below`) |
+| three | on the same atom and on facing atoms (picture 3) | too high | Lean (`three_electrons`) |
+| four, in two molecules | on all atoms (picture 4) | too high | Lean (`Pair.every_pair`) |
+| every number from three on | by electric forces | too high for some nuclei, by as much as one wants | [paper](paper/main.pdf), not yet peer-reviewed |
+| ten, around one nucleus of large charge | by electric forces | too high | paper; a program proves the sign with exact fractions |
+| those of ordinary molecules | by electric forces | not decided here | |
+
+The main inequality of the paper, a floor under Müller's energy, is proved in Lean for finite sets of points (`mueller_correlation`).
+The paper has the complete proofs, the [note](notes/mueller.md) more detail. The pictures are drawn by
+[make_visuals.py](docs/visuals/make_visuals.py), which also computes the numbers in the charts.
+
+## Counting electrons by drawing
 
 A molecule is a graph: dots are orbitals, lines are interactions. Oktay Sinanoğlu found that the bonding, nonbonding and antibonding
-orbitals can be counted by redrawing this graph, without computing a single eigenvalue (Valency Interaction Formula, VIF, 1984). This
-repository turns his rules into theorems and builds on them: reactions, radicals, magnetism, crystals and relativity. Everything in
-`lean/` is checked with Mathlib, without `sorry`, and an audit lists the axioms behind the 263 main theorems.
+orbitals can be counted by redrawing this graph, without computing a single eigenvalue (Valency Interaction Formula, VIF, 1984).
 
-The newest chapter is about energies. It answers a question that Frank, Lieb, Seiringer and Siedentop left open in 2007:
-[is Müller's energy always too low?](#a-question-of-2007-is-müllers-energy-always-too-low) For two electrons yes, for three or more no.
-The paper about it is [here](paper/main.pdf) (10 pages, not yet peer-reviewed).
+![Benzene is reduced to nothing in three steps. Each step finds one bonding and one antibonding level.](docs/visuals/counting.png)
 
-## The law
+Benzene disappears in three steps. Each step finds one bonding and one antibonding level. So there are three of each, and the six electrons fill
+the three bonding ones. This part turns his rules into theorems and builds on them: reactions, radicals, magnetism, crystals and relativity.
+
+### The law
+
+![One law, six roads](figures/one_law.png)
 
 Choose an energy E. The *count* of a graph is the number of its levels below, at and above E.
 
@@ -34,7 +106,7 @@ moves never leave a room (`drawing_is_deforming`). The rest depends on the road 
 
 The [note on the law](notes/one_law.md) explains each road, the proofs and the numbers.
 
-## Reactions
+### Reactions
 
 ![Reactions](figures/reactions.png)
 
@@ -51,7 +123,7 @@ diradical at some moment (`touches_iff`).
 - **A door in the wall.** If lines carry phases, every forbidden reaction between closed shells can be led around the wall
   (`phases_lift_the_ban`). A magnetic field would need 10⁴ to 10⁵ tesla for this, so it is a statement about the rooms, not a recipe.
 
-## Radicals
+### Radicals
 
 ![Radicals](figures/radicals.png)
 
@@ -63,7 +135,7 @@ The line also finds radicals that the usual count misses (`hidden_radicals`). Cl
 electron seems to be left over. The line still meets one radical at each end, on atoms of different colours. The two spins are opposite, as
 [observed in 2020](https://doi.org/10.1038/s41565-019-0577-9).
 
-## The spin of a molecule
+### The spin of a molecule
 
 ![Spin of a molecule](figures/magnet.png)
 
@@ -78,7 +150,7 @@ upwards (`spin_of_a_molecule`). The proof also gives:
 
 For ten real molecules, from allyl to the xylylenes, the count, exact diagonalisation and experiment agree.
 
-## Crystals and the colour of gold
+### Crystals and the colour of gold
 
 ![Colour of gold](figures/gold_colour.png)
 
@@ -95,7 +167,7 @@ the d levels, and blue light is absorbed. The density approximation leaves the d
 fixed by one measured level. This puts 16 other measured levels of gold and silver in place, with a mean error of 0.13 eV, and gold turns
 yellow. The yellow is paler than that of the real metal.
 
-## A floor under the energy
+### A floor under the energy
 
 ![A bond costs ionic weight](figures/energy_floor.png)
 
@@ -111,34 +183,7 @@ Trial functions give energies that are too high. A number that is certainly too 
 
 The [note on energy floors](notes/energy_floor.md) has the numbers for seven molecules.
 
-## A question of 2007: is Müller's energy always too low?
-
-![Is Müller's energy always too low?](figures/mueller.png)
-
-Müller's expression gives an energy from charges and bond orders alone. Frank, Lieb, Seiringer and Siedentop [studied it in 2007](https://arxiv.org/abs/0705.1587).
-It appeared to lie below the true energy for every atom and molecule. They proved this for two electrons and left the rest open.
-
-**It is never too high for one or two electrons, and only for them.** For every number of electrons from three on there are nuclei for which it is
-too high, by as much as one wants.
-
-- **Four electrons or more**: at most as many nuclei as electrons are enough. What Müller's expression misses is the attraction of London.
-- **Three electrons**: very many nuclei of charge 1 on two circles. In a small model, two rows of two atoms, the true energy is 1 − √7 = −1.646 and
-  Müller's is (6 − 3√17)/4 = −1.592.
-- **One nucleus with ten electrons** is enough too, if its charge is large. In numbers this begins near Z = 50.
-
-The reason is a count. In a molecule every pair of electrons avoids each other: N(N − 1)/2 pairs. In Müller's expression every electron has
-only one partner: N/2 partners. Up to N = 2 this is no difference.
-
-![Three electrons are enough](figures/two_circles.png)
-
-These answers for Coulomb repulsion are proved on paper and not yet peer-reviewed. A program proves the sign for ten electrons with exact
-fractions. In Lean are the main inequality (`mueller_correlation`), "two electrons yes" (`two_electrons`) and "three electrons no"
-(`three_electrons`) for finite sets of points, "no" for two molecules side by side (`Pair.every_pair`), and "yes" for any number of electrons
-if they repel only on the same atom (`mueller_below`). An [earlier preprint](https://doi.org/10.5281/zenodo.24884934) by Xiuzhi Yang
-(December 2026) claims a counterexample with three electrons and many nuclei, with another construction. The [paper](paper/main.pdf) has the
-complete proofs, the [note](notes/mueller.md) more detail.
-
-## How many rooms are there?
+### How many rooms are there?
 
 | Graphs without a level at E | Rooms | Name of the room | Lean |
 |---|---|---|---|
@@ -150,7 +195,7 @@ complete proofs, the [note](notes/mueller.md) more detail.
 B is the matrix of bonds from starred to unstarred atoms, with equally many of both. The third row is the Woodward–Hoffmann rule, the last one
 the door in the wall.
 
-## More results
+### More results
 
 These [chapters](notes/results.md) came first, each with its own figure.
 
@@ -203,7 +248,8 @@ These [chapters](notes/results.md) came first, each with its own figure.
     python mueller_proof.py                     # the sign behind it, proved with exact fractions
     python mueller_circles.py                   # three electrons on two circles of nuclei
     python mueller_cases.py                     # other nuclei and other shells (needs pyscf)
-    python law_figures.py                       # the figures of this page
+    python law_figures.py                       # the figures of the second part
+    python ../docs/visuals/make_visuals.py      # the cover and the plain pictures of this page
     python ../paper/make_figures.py             # the figures of the paper (needs pyscf)
     python make_figures.py                      # the figures of the notes
 

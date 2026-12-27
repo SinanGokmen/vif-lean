@@ -208,7 +208,7 @@ The measured columns use the optical constants of [Johnson & Christy 1972](https
 ## 7. The speed of light
 
 Relativity is the road along 1/c². Every orbital has a shadow with a level near −2c², and the shadows are removed first. The [note on relativity](relativity.md) follows this road: the electron gets heavier
-(`mass_theorem` [Lean]) and no bound level is lost (`never_unbinds` [Lean]). In the atom of gold the 6s level moves down and the 5d levels move up. On the way the count at −5 eV rises from 10 to 12 (first figure of the [README](../README.md)).
+(`mass_theorem` [Lean]) and no bound level is lost (`never_unbinds` [Lean]). In the atom of gold the 6s level moves down and the 5d levels move up. On the way the count at −5 eV rises from 10 to 12 (figure in [the README](../README.md#the-law)).
 
 ## 8. What the law does not say
 
